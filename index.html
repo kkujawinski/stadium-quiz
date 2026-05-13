@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stadium Location Quiz</title>
+    <style>
+      :root {
+        --bg: #f3efe6;
+        --panel: rgba(255, 252, 246, 0.88);
+        --panel-strong: #fffaf1;
+        --text: #1e2430;
+        --muted: #5b6470;
+        --accent: #0d6c5b;
+        --accent-strong: #094f43;
+        --border: rgba(30, 36, 48, 0.12);
+        --correct: #1e8e3e;
+        --wrong: #be2d2d;
+        --shadow: 0 24px 50px rgba(28, 34, 46, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(13, 108, 91, 0.2), transparent 28%),
+          radial-gradient(circle at top right, rgba(193, 132, 61, 0.16), transparent 24%),
+          linear-gradient(180deg, #f5f0e7 0%, #ebe4d7 100%);
+      }
+
+      .shell {
+        width: min(100%, 1080px);
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .hero {
+        padding: 28px;
+        margin-bottom: 24px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 10px;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+
+      .lead {
+        max-width: 60ch;
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+      }
+
+      .grid {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      .setup-group + .setup-group {
+        margin-top: 22px;
+      }
+
+      .checkbox-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      label.choice {
+        display: flex;
+        gap: 10px;
+        align-items: start;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.64);
+      }
+
+      input[type="number"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font: inherit;
+        background: #fff;
+      }
+
+      .helper,
+      .meta,
+      .small {
+        color: var(--muted);
+      }
+
+      .helper,
+      .small {
+        font-size: 0.95rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      button.secondary {
+        background: rgba(30, 36, 48, 0.08);
+        color: var(--text);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .status {
+        min-height: 22px;
+        margin-top: 12px;
+      }
+
+      .status.error,
+      .feedback.wrong {
+        color: var(--wrong);
+      }
+
+      .status.success,
+      .feedback.correct {
+        color: var(--correct);
+      }
+
+      .quiz-stage[hidden] {
+        display: none;
+      }
+
+      .progress {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+        font-size: 0.98rem;
+      }
+
+      .image-frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background:
+          linear-gradient(135deg, rgba(13, 108, 91, 0.12), rgba(255, 255, 255, 0.7)),
+          #f2ece1;
+        aspect-ratio: 16 / 10;
+        display: grid;
+        place-items: center;
+        margin-bottom: 18px;
+      }
+
+      .image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .missing-image {
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .options {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .option {
+        text-align: left;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--panel-strong);
+      }
+
+      .option.correct {
+        border-color: rgba(30, 142, 62, 0.4);
+        background: rgba(30, 142, 62, 0.1);
+      }
+
+      .option.wrong {
+        border-color: rgba(190, 45, 45, 0.35);
+        background: rgba(190, 45, 45, 0.08);
+      }
+
+      .option:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+
+      .feedback {
+        min-height: 52px;
+        margin-top: 18px;
+        font-weight: 700;
+      }
+
+      .answer-note {
+        display: block;
+        margin-top: 6px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+
+      .summary {
+        margin-top: 16px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.58);
+        border: 1px solid var(--border);
+      }
+
+      .results-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .result-item {
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .result-item.correct {
+        border-color: rgba(30, 142, 62, 0.25);
+      }
+
+      .result-item.wrong {
+        border-color: rgba(190, 45, 45, 0.25);
+      }
+
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .shell {
+          padding-inline: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <h1>Stadium Location Quiz</h1>
+        <p class="lead">
+          Pick the leagues you want, choose the number of questions, then identify the location of each stadium from its image.
+        </p>
+      </section>
+
+      <section class="grid">
+        <aside class="panel">
+          <div class="setup-group">
+            <h2>Setup</h2>
+            <p class="helper" id="dataset-summary">Loading quiz data...</p>
+          </div>
+
+          <div class="setup-group">
+            <h3>Leagues</h3>
+            <div id="league-options" class="checkbox-list"></div>
+          </div>
+
+          <div class="setup-group">
+            <h3>Questions</h3>
+            <input id="question-count" type="number" min="1" step="1" value="10" />
+            <p class="helper" id="question-help"></p>
+          </div>
+
+          <div class="actions">
+            <button id="start-button" class="primary" disabled>Start quiz</button>
+            <button id="reset-button" class="secondary" type="button">Reset</button>
+          </div>
+          <p id="status-message" class="status" aria-live="polite"></p>
+        </aside>
+
+        <section class="panel">
+          <div id="empty-state" class="quiz-stage">
+            <h2>Ready when you are</h2>
+            <p class="lead">
+              The quiz will use the local CSV catalog so it can be hosted directly on GitHub Pages without a backend.
+            </p>
+          </div>
+
+          <div id="quiz-stage" class="quiz-stage" hidden>
+            <div class="progress">
+              <strong id="progress-label">Question 1 / 10</strong>
+              <span id="score-label" class="meta">Score: 0</span>
+            </div>
+
+            <div class="image-frame">
+              <img id="stadium-image" alt="Stadium quiz prompt" hidden />
+              <div id="missing-image" class="missing-image" hidden></div>
+            </div>
+
+            <div>
+              <div class="small" id="league-label"></div>
+              <div class="options" id="answer-options"></div>
+              <div id="answer-feedback" class="feedback" aria-live="polite"></div>
+              <div class="actions">
+                <button id="next-button" class="primary" type="button" disabled>Next</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="summary-stage" class="quiz-stage" hidden>
+            <h2>Summary</h2>
+            <div id="summary-box" class="summary"></div>
+            <div id="results-list" class="results-list"></div>
+            <div class="actions">
+              <button id="play-again-button" class="primary" type="button">Play again</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
