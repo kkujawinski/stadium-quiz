@@ -25,7 +25,6 @@ const els = {
   scoreLabel: document.getElementById("score-label"),
   stadiumImage: document.getElementById("stadium-image"),
   missingImage: document.getElementById("missing-image"),
-  leagueLabel: document.getElementById("league-label"),
   answerOptions: document.getElementById("answer-options"),
   answerFeedback: document.getElementById("answer-feedback"),
   nextButton: document.getElementById("next-button"),
@@ -217,7 +216,6 @@ function renderQuestion() {
 
   els.progressLabel.textContent = `Question ${state.currentIndex + 1} / ${state.quizQuestions.length}`;
   els.scoreLabel.textContent = `Score: ${state.score}`;
-  els.leagueLabel.textContent = `${question.league} • ${question.team} • ${question.stadium}`;
   els.answerOptions.innerHTML = "";
   els.answerFeedback.textContent = "";
   els.answerFeedback.className = "feedback";
